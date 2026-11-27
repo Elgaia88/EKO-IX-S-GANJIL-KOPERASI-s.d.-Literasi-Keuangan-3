@@ -1,0 +1,1308 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kuis Perkembangan Ekonomi Digital (Koperasi, Transaksi Digital &amp; Literasi Finansial)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* Pengaturan font utama dan kontras dasar halaman */
+    :root {
+      --bg-page: #eef2f6;
+      --bg-card: #ffffff;
+      --bg-option: #f8fafc;
+      --text-primary: #0f172a;
+      --text-secondary: #334155;
+      --border-subtle: #cbd5e1;
+      --accent-primary: #1d4ed8;
+      --accent-hover: #1e40af;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+    }
+
+    /* Styling khusus tombol opsi jawaban untuk memastikan kontras teks dan latar belakang selalu tajam */
+    .option-card {
+      background-color: #f8fafc;
+      color: #0f172a;
+      border: 2px solid #cbd5e1;
+      transition: transform 0.14s ease, box-shadow 0.14s ease, background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .option-card:hover:not(:disabled) {
+      background-color: #eff6ff;
+      border-color: #3b82f6;
+      color: #0f172a;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(29, 78, 216, 0.08);
+    }
+
+    .option-card:disabled {
+      cursor: default;
+      opacity: 1; /* Hindari opacity pudar yang menurunkan kontras teks */
+    }
+
+    /* Tanda jawaban benar: warna hijau kontras tinggi */
+    .option-correct {
+      background-color: #dcfce7 !important;
+      border-color: #16a34a !important;
+      color: #14532d !important;
+      box-shadow: 0 4px 14px rgba(22, 163, 74, 0.18);
+    }
+
+    .option-correct .option-badge {
+      background-color: #16a34a !important;
+      color: #ffffff !important;
+      border-color: #16a34a !important;
+    }
+
+    /* Tanda jawaban salah yang dipilih user: warna merah kontras tinggi */
+    .option-wrong {
+      background-color: #fee2e2 !important;
+      border-color: #dc2626 !important;
+      color: #7f1d1d !important;
+      box-shadow: 0 4px 14px rgba(220, 38, 38, 0.16);
+    }
+
+    .option-wrong .option-badge {
+      background-color: #dc2626 !important;
+      color: #ffffff !important;
+      border-color: #dc2626 !important;
+    }
+
+    /* Opsi yang tidak dipilih dan bukan jawaban benar saat soal sudah selesai */
+    .option-dimmed {
+      background-color: #f1f5f9 !important;
+      border-color: #e2e8f0 !important;
+      color: #475569 !important;
+    }
+
+    .option-dimmed .option-badge {
+      background-color: #e2e8f0 !important;
+      color: #334155 !important;
+      border-color: #cbd5e1 !important;
+    }
+
+    .duration-btn.active-duration {
+      background-color: #1d4ed8;
+      color: #ffffff;
+      border-color: #1d4ed8;
+      box-shadow: 0 4px 12px rgba(29, 78, 216, 0.25);
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-blue-200 selection:text-slate-900">
+  <!-- Wadah Utama Aplikasi -->
+  <div class="min-h-screen flex flex-col justify-between py-6 px-3 sm:px-6 lg:px-8">
+    <main class="w-full max-w-4xl mx-auto flex-grow">
+
+      <!-- ===================================================================== -->
+      <!-- 1. LAYAR PERSIAPAN / HALAMAN AWAL                                    -->
+      <!-- ===================================================================== -->
+      <section id="start-screen" class="bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden">
+        <!-- Header Kuis -->
+        <div class="bg-gradient-to-r from-blue-900 via-blue-800 to-indigo-900 text-white px-6 py-8 sm:px-10">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 text-blue-100 text-xs sm:text-sm font-semibold mb-3">
+            <span>Bank Soal Lengkap • 38 Soal Pilihan Ganda</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight leading-snug">
+            Kuis Perkembangan Ekonomi Digital (Koperasi, Transaksi Digital &amp; Literasi Finansial)
+          </h1>
+          <p class="mt-2.5 text-sm sm:text-base text-blue-100 leading-relaxed">
+            Uji pemahaman Anda mengenai kedudukan dan prinsip koperasi, model bisnis e-commerce, sistem pembayaran &amp; fintech, serta literasi finansial. Setiap sesi mengacak urutan soal dan opsi jawaban secara otomatis.
+          </p>
+        </div>
+
+        <!-- Form Persiapan Pemain -->
+        <form id="start-form" class="p-6 sm:p-10 space-y-7" novalidate>
+          <!-- Input Nama Pemain -->
+          <div>
+            <label for="player-name" class="block text-sm sm:text-base font-bold text-slate-900 mb-2">
+              Nama Pemain Kuis <span class="text-red-600">*</span>
+            </label>
+            <input
+              type="text"
+              id="player-name"
+              name="playerName"
+              maxlength="60"
+              placeholder="Masukkan nama lengkap atau panggilan Anda..."
+              class="w-full rounded-xl border-2 border-slate-300 bg-slate-50 px-4 py-3.5 text-base font-medium text-slate-900 placeholder-slate-400 focus:bg-white focus:border-blue-600 focus:outline-none transition"
+            />
+            <p id="name-error" class="hidden mt-2 text-sm font-semibold text-red-700 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
+              Silakan masukkan nama pemain terlebih dahulu sebelum memulai kuis.
+            </p>
+          </div>
+
+          <!-- Pilihan Durasi Waktu per Soal -->
+          <div>
+            <span class="block text-sm sm:text-base font-bold text-slate-900 mb-2">
+              Durasi Waktu per Soal
+            </span>
+            <p class="text-xs sm:text-sm text-slate-600 mb-3.5">
+              Pilih batas waktu hitung mundur untuk setiap soal:
+            </p>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3" role="radiogroup" aria-label="Durasi waktu per soal">
+              <button
+                type="button"
+                data-duration="15"
+                class="duration-btn rounded-xl border-2 border-slate-300 bg-slate-50 text-slate-900 py-3.5 px-4 text-sm sm:text-base font-bold hover:border-blue-500 transition cursor-pointer"
+              >
+                15 Detik
+              </button>
+              <button
+                type="button"
+                data-duration="30"
+                class="duration-btn active-duration rounded-xl border-2 border-slate-300 bg-slate-50 text-slate-900 py-3.5 px-4 text-sm sm:text-base font-bold hover:border-blue-500 transition cursor-pointer"
+              >
+                30 Detik
+              </button>
+              <button
+                type="button"
+                data-duration="45"
+                class="duration-btn rounded-xl border-2 border-slate-300 bg-slate-50 text-slate-900 py-3.5 px-4 text-sm sm:text-base font-bold hover:border-blue-500 transition cursor-pointer"
+              >
+                45 Detik
+              </button>
+              <button
+                type="button"
+                data-duration="60"
+                class="duration-btn rounded-xl border-2 border-slate-300 bg-slate-50 text-slate-900 py-3.5 px-4 text-sm sm:text-base font-bold hover:border-blue-500 transition cursor-pointer"
+              >
+                1 Menit
+              </button>
+            </div>
+          </div>
+
+          <!-- Ringkasan Aturan Singkat -->
+          <div class="rounded-xl bg-slate-100 border border-slate-200 p-4 sm:p-5 text-xs sm:text-sm text-slate-700 space-y-1.5">
+            <div class="font-bold text-slate-900">Ketentuan Kuis:</div>
+            <ul class="list-disc pl-5 space-y-1">
+              <li>Total <strong>38 soal</strong> pilihan ganda dengan urutan soal dan pilihan jawaban yang diacak setiap sesi baru.</li>
+              <li>Jawaban benar ditandai warna <strong>hijau</strong>; jika memilih jawaban salah, pilihan Anda ditandai <strong>merah</strong> dan kunci jawaban ditandai <strong>hijau</strong>.</li>
+              <li>Jika waktu habis sebelum menjawab, kunci jawaban akan ditampilkan dan Anda dapat melanjutkan ke soal berikutnya.</li>
+              <li>Skor dihitung dengan rumus: <code class="font-bold text-slate-900">(Jumlah Benar / 38) × 100</code>.</li>
+            </ul>
+          </div>
+
+          <!-- Tombol Mulai Kuis -->
+          <div class="pt-1 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <button
+              type="button"
+              id="btn-quit-setup"
+              class="hidden w-full sm:w-auto px-5 py-3 rounded-xl border-2 border-slate-300 bg-white text-slate-800 font-semibold hover:bg-slate-100 transition cursor-pointer"
+            >
+              Batal
+            </button>
+            <button
+              type="submit"
+              id="btn-start-quiz"
+              class="w-full sm:w-auto sm:ml-auto px-8 py-4 rounded-xl bg-blue-700 hover:bg-blue-800 text-white font-bold text-base shadow-md hover:shadow-lg transition cursor-pointer"
+            >
+              Mulai Kuis Sekarang
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- ===================================================================== -->
+      <!-- 2. HALAMAN KUIS BERLANGSUNG                                          -->
+      <!-- ===================================================================== -->
+      <section id="quiz-screen" class="hidden space-y-5">
+        <!-- Bar Informasi Judul, Pemain, Nomor Soal, dan Countdown Timer -->
+        <div class="bg-white rounded-2xl shadow-md border border-slate-200 p-4 sm:p-6">
+          <div class="flex flex-col gap-4 border-b border-slate-200 pb-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-blue-700 bg-blue-50 border border-blue-200 px-3 py-1 rounded-full">
+                Kuis Perkembangan Ekonomi Digital
+              </span>
+              <div class="text-xs sm:text-sm font-semibold text-slate-700 bg-slate-100 px-3 py-1 rounded-full border border-slate-200">
+                Pemain: <span id="active-player-name" class="font-bold text-slate-900">-</span>
+              </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h2 id="question-counter" class="text-lg sm:text-xl font-extrabold text-slate-900">
+                  Soal 1 dari 38
+                </h2>
+                <p id="score-live-info" class="text-xs sm:text-sm text-slate-600 mt-0.5">
+                  Terjawab benar sementara: <span id="live-correct-count" class="font-bold text-slate-900">0</span> soal
+                </p>
+              </div>
+
+              <!-- Kotak Countdown Timer di Bagian Atas Soal -->
+              <div
+                id="timer-box"
+                class="inline-flex items-center justify-between sm:justify-center gap-3 px-4 py-2.5 rounded-xl bg-blue-50 border-2 border-blue-300 text-blue-950"
+                aria-live="polite"
+              >
+                <span class="text-xs sm:text-sm font-bold uppercase tracking-wide text-blue-800">
+                  Sisa Waktu
+                </span>
+                <span id="timer-display" class="text-xl sm:text-2xl font-extrabold tabular-nums text-blue-900">
+                  00:30
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Progress Bar Kemajuan Soal -->
+          <div class="mt-4">
+            <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+              <div
+                id="progress-bar"
+                class="h-full bg-blue-700 rounded-full transition-all duration-300"
+                style="width: 0%;"
+              ></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card Pertanyaan dan Opsi Jawaban -->
+        <div class="bg-white rounded-2xl shadow-lg border border-slate-200 p-5 sm:p-8 space-y-6">
+          <!-- Banner Status Waktu Habis atau Umpan Balik Jawaban -->
+          <div id="feedback-banner" class="hidden rounded-xl p-4 border-2 text-sm sm:text-base font-semibold"></div>
+
+          <!-- Teks Pertanyaan -->
+          <div>
+            <p id="question-text" class="text-base sm:text-xl font-bold text-slate-900 leading-relaxed"></p>
+          </div>
+
+          <!-- Daftar 4 Pilihan Jawaban -->
+          <div id="options-container" class="space-y-3" role="group" aria-label="Pilihan jawaban"></div>
+
+          <!-- Footer Aksi Soal -->
+          <div class="pt-3 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-3">
+            <button
+              type="button"
+              id="btn-restart-from-quiz"
+              class="w-full sm:w-auto px-4 py-2.5 rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-800 text-sm font-semibold transition cursor-pointer"
+            >
+              Ulang dari Awal
+            </button>
+
+            <button
+              type="button"
+              id="btn-next-question"
+              class="hidden w-full sm:w-auto px-7 py-3.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white font-bold text-sm sm:text-base shadow transition cursor-pointer"
+            >
+              Soal Berikutnya
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================== -->
+      <!-- 3. HALAMAN HASIL & REVIEW LENGKAP                                     -->
+      <!-- ===================================================================== -->
+      <section id="result-screen" class="hidden space-y-6">
+        <!-- Ringkasan Skor Akhir -->
+        <div class="bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden">
+          <div class="bg-gradient-to-r from-blue-900 via-blue-800 to-indigo-900 text-white px-6 py-7 sm:px-10">
+            <p class="text-xs sm:text-sm font-bold uppercase tracking-wider text-blue-200">
+              Hasil &amp; Review Kuis
+            </p>
+            <h2 class="mt-1 text-2xl sm:text-3xl font-extrabold">
+              Kuis Perkembangan Ekonomi Digital (Koperasi, Transaksi Digital &amp; Literasi Finansial)
+            </h2>
+            <p class="mt-2 text-sm sm:text-base text-blue-100">
+              Nama Pemain: <strong id="result-player-name" class="text-white font-bold">-</strong> • Durasi per soal: <strong id="result-duration-label" class="text-white font-bold">-</strong>
+            </p>
+          </div>
+
+          <div class="p-6 sm:p-10">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+              <div class="rounded-2xl bg-blue-50 border-2 border-blue-200 p-5 text-center">
+                <div class="text-xs font-bold uppercase tracking-wider text-blue-800">Skor Akhir</div>
+                <div id="final-score-value" class="mt-1 text-3xl sm:text-4xl font-extrabold text-blue-950">0</div>
+                <div class="text-xs text-blue-700 mt-1">Rumus: (Benar / Total Soal) × 100</div>
+              </div>
+
+              <div class="rounded-2xl bg-emerald-50 border-2 border-emerald-200 p-5 text-center">
+                <div class="text-xs font-bold uppercase tracking-wider text-emerald-800">Jawaban Benar</div>
+                <div id="final-correct-value" class="mt-1 text-3xl sm:text-4xl font-extrabold text-emerald-950">0 / 38</div>
+                <div id="final-percentage-sub" class="text-xs text-emerald-800 mt-1">Akurasi 0%</div>
+              </div>
+
+              <div class="rounded-2xl bg-rose-50 border-2 border-rose-200 p-5 text-center">
+                <div class="text-xs font-bold uppercase tracking-wider text-rose-800">Salah / Waktu Habis</div>
+                <div id="final-wrong-value" class="mt-1 text-3xl sm:text-4xl font-extrabold text-rose-950">0</div>
+                <div class="text-xs text-rose-800 mt-1">Perlu ditinjau pada review</div>
+              </div>
+            </div>
+
+            <p id="score-predicate" class="text-sm sm:text-base font-semibold text-slate-800 bg-slate-100 border border-slate-200 rounded-xl p-4 mb-6"></p>
+
+            <div class="flex flex-col sm:flex-row items-center gap-3">
+              <button
+                type="button"
+                id="btn-play-again"
+                class="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white font-bold text-base shadow transition cursor-pointer"
+              >
+                Mulai Kuis Baru (Acak Ulang)
+              </button>
+              <button
+                type="button"
+                id="btn-change-settings"
+                class="w-full sm:w-auto px-6 py-3.5 rounded-xl border-2 border-slate-300 bg-white hover:bg-slate-100 text-slate-900 font-bold text-sm sm:text-base transition cursor-pointer"
+              >
+                Ganti Nama / Durasi Waktu
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Daftar Review Seluruh 38 Soal -->
+        <div class="bg-white rounded-2xl shadow-lg border border-slate-200 p-5 sm:p-8 space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200 pb-4">
+            <div>
+              <h3 class="text-xl font-extrabold text-slate-900">Review Lengkap Seluruh Soal</h3>
+              <p class="text-sm text-slate-600 mt-0.5">
+                Menampilkan urutan soal yang Anda kerjakan beserta jawaban yang Anda pilih dan kunci jawaban yang benar.
+              </p>
+            </div>
+            <span class="inline-flex items-center self-start sm:self-auto px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-800 border border-slate-300">
+              38 Soal Ditinjau
+            </span>
+          </div>
+
+          <div id="review-list" class="space-y-4"></div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Footer Halaman -->
+    <footer class="w-full max-w-4xl mx-auto mt-8 pt-4 border-t border-slate-300/80 text-center text-xs sm:text-sm text-slate-600">
+      Kuis Perkembangan Ekonomi Digital (Koperasi, Transaksi Digital &amp; Literasi Finansial) • 38 Soal Pilihan Ganda
+    </footer>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * BANK SOAL LENGKAP (38 SOAL PILIHAN GANDA)
+     * Materi: Perkembangan Ekonomi Digital (Koperasi, Transaksi Digital,
+     * dan Literasi Finansial)
+     * Setiap item memiliki:
+     *  - id: nomor bank soal (1..38)
+     *  - question: teks pertanyaan
+     *  - correctAnswer: teks kunci jawaban benar
+     *  - wrongOptions: array 3 opsi pengecoh
+     * =========================================================================
+     */
+    const QUESTION_BANK = [
+      {
+        id: 1,
+        question: "Berdasarkan Pasal 1 UU Nomor 25 Tahun 1992, koperasi memiliki kedudukan ganda dalam perekonomian Indonesia, yakni sebagai badan usaha sekaligus sebagai gerakan ekonomi rakyat. Makna utama dari kedudukan ganda tersebut dalam operasional sehari-hari adalah ...",
+        correctAnswer: "Koperasi dikelola secara profesional untuk menghasilkan keuntungan sambil tetap mengutamakan kesejahteraan anggota berdasarkan asas kekeluargaan",
+        wrongOptions: [
+          "Koperasi bebas mencari keuntungan maksimal dari masyarakat umum tanpa terikat aturan pembagian sisa hasil usaha",
+          "Koperasi memperoleh subsidi penuh dari pemerintah pusat agar tidak mengalami kerugian dalam menjalankan kegiatan usahanya",
+          "Koperasi membatasi keanggotaannya hanya bagi masyarakat berpenghasilan rendah guna pemerataan pendapatan nasional"
+        ]
+      },
+      {
+        id: 2,
+        question: "Dalam landasan perkoperasian di Indonesia, Pasal 33 Ayat 1 UUD 1945 berkedudukan sebagai landasan struktural yang menegaskan bahwa perekonomian disusun sebagai usaha bersama berdasar atas asas kekeluargaan. Sementara itu, landasan mental koperasi diwujudkan melalui ...",
+        correctAnswer: "Kesadaran pribadi dan rasa kesetiakawanan yang tinggi antaranggota untuk saling membantu serta memajukan usaha bersama",
+        wrongOptions: [
+          "Kepatuhan pengurus dan anggota terhadap Anggaran Dasar dan Anggaran Rumah Tangga yang disahkan dalam Rapat Anggota Tahunan",
+          "Pengamalan nilai-nilai ketuhanan dan keadilan sosial sebagai pedoman moral dalam merumuskan kebijakan internal koperasi",
+          "Penerapan Undang-Undang Nomor 25 Tahun 1992 sebagai payung hukum operasional dalam mendirikan badan hukum koperasi"
+        ]
+      },
+      {
+        id: 3,
+        question: "Perhatikan ilustrasi berikut: Pak Darma memiliki simpanan pokok dan wajib yang lebih besar dibandingkan Pak Budi, namun Pak Budi jauh lebih sering berbelanja kebutuhan pokok di toko milik koperasi mereka. Pada akhir tahun buku, Pak Budi menerima bagian SHU jasa usaha lebih besar daripada Pak Darma. Kebijakan koperasi tersebut mencerminkan prinsip koperasi yaitu ...",
+        correctAnswer: "Pembagian sisa hasil usaha dilakukan secara adil sebanding dengan besarnya jasa usaha masing-masing anggota",
+        wrongOptions: [
+          "Keanggotaan bersifat sukarela dan terbuka bagi seluruh lapisan masyarakat tanpa diskriminasi",
+          "Pengelolaan dan pengawasan koperasi diselenggarakan secara demokratis oleh seluruh anggota",
+          "Koperasi menyelenggarakan pendidikan dan pelatihan bagi anggota serta memberikan informasi kepada masyarakat"
+        ]
+      },
+      {
+        id: 4,
+        question: "Salah satu peran strategis koperasi dalam perekonomian Indonesia adalah memperkokoh perekonomian rakyat sebagai dasar kekuatan dan ketahanan perekonomian nasional. Dalam menjalankan peran tersebut, koperasi diposisikan sebagai ...",
+        correctAnswer: "Soko guru perekonomian nasional yang menopang kemandirian ekonomi masyarakat melalui usaha bersama",
+        wrongOptions: [
+          "Mitra utama badan usaha milik negara dalam mengelola cabang-cabang produksi yang menguasai hajat hidup orang banyak",
+          "Lembaga perantara keuangan mikro yang bertugas menyalurkan dana bantuan sosial dari pemerintah daerah",
+          "Pengendali harga pasar komoditas pangan agar tidak terjadi monopoli oleh perusahaan swasta besar"
+        ]
+      },
+      {
+        id: 5,
+        question: "Sebanyak 6 buah Koperasi Primer di wilayah Kabupaten Deli Serdang sepakat bergabung membentuk sebuah koperasi tingkat kabupaten/kota guna memperkuat distribusi hasil pertanian anggotanya. Koperasi baru yang terbentuk berdasarkan tingkatannya disebut ...",
+        correctAnswer: "Koperasi Pusat",
+        wrongOptions: [
+          "Koperasi Gabungan",
+          "Koperasi Induk",
+          "Koperasi Fungsional"
+        ]
+      },
+      {
+        id: 6,
+        question: "Perhatikan perbedaan jenjang koperasi berdasarkan tingkatannya menurut peraturan perkoperasian di Indonesia. Pernyataan yang paling tepat mengenai struktur organisasi Koperasi Induk adalah ...",
+        correctAnswer: "Beranggotakan sekurang-kurangnya 3 Koperasi Gabungan dan berkedudukan di ibu kota negara",
+        wrongOptions: [
+          "Beranggotakan sekurang-kurangnya 5 Koperasi Pusat dan berkedudukan di ibu kota provinsi",
+          "Beranggotakan sekurang-kurangnya 20 orang perseorangan dan berkedudukan di tingkat kecamatan",
+          "Beranggotakan sekurang-kurangnya 3 Koperasi Primer dan berkedudukan di ibu kota kabupaten/kota"
+        ]
+      },
+      {
+        id: 7,
+        question: "Koperasi Unit Desa (KUD) di suatu daerah menjalankan unit usaha penyediaan pupuk bersubsidi, unit simpan pinjam bagi petani, serta unit pemasaran hasil panen padi. Berdasarkan jumlah bidang usahanya, KUD tersebut diklasifikasikan sebagai ...",
+        correctAnswer: "Multi purpose cooperative",
+        wrongOptions: [
+          "Single purpose cooperative",
+          "Koperasi fungsional",
+          "Koperasi konsumsi"
+        ]
+      },
+      {
+        id: 8,
+        question: "Para perajin mebel kayu di Kecamatan Sukamaju mendirikan koperasi yang kegiatan utamanya menghimpun hasil kerajinan para anggota untuk kemudian dipromosikan dan dijual secara kolektif ke pasar yang lebih luas. Berdasarkan sifat usahanya, jenis koperasi tersebut adalah ...",
+        correctAnswer: "Koperasi pemasaran",
+        wrongOptions: [
+          "Koperasi produksi",
+          "Koperasi konsumsi",
+          "Koperasi jasa"
+        ]
+      },
+      {
+        id: 9,
+        question: "Dalam struktur permodalan koperasi, sumber modal dibedakan menjadi modal sendiri dan modal pinjaman. Perbedaan mendasar antara simpanan wajib dan simpanan sukarela terletak pada ...",
+        correctAnswer: "Simpanan wajib dibayarkan secara berkala dan tidak dapat diambil selama masih menjadi anggota, sedangkan simpanan sukarela besarnya bebas dan dapat diambil kapan saja",
+        wrongOptions: [
+          "Simpanan wajib dibayarkan satu kali saat mendaftar, sedangkan simpanan sukarela dibayarkan setiap bulan dengan nominal tetap",
+          "Simpanan wajib berasal dari penyisihan SHU tahunan, sedangkan simpanan sukarela berasal dari hibah pihak ketiga yang tidak mengikat",
+          "Simpanan wajib termasuk komponen modal pinjaman jangka panjang, sedangkan simpanan sukarela termasuk komponen modal sendiri"
+        ]
+      },
+      {
+        id: 10,
+        question: "Sebagian dari Sisa Hasil Usaha (SHU) koperasi tidak dibagikan kepada anggota, melainkan disisihkan untuk memupuk modal sendiri serta digunakan untuk menutup kerugian koperasi apabila suatu saat diperlukan. Komponen modal sendiri yang dimaksud adalah ...",
+        correctAnswer: "Dana cadangan",
+        wrongOptions: [
+          "Simpanan pokok",
+          "Hibah",
+          "Simpanan sukarela"
+        ]
+      },
+      {
+        id: 11,
+        question: "Salah satu nilai yang mendasari kegiatan koperasi adalah nilai demokrasi. Implementasi nyata dari nilai demokrasi dalam pengambilan keputusan tertinggi di koperasi ditunjukkan melalui ketentuan bahwa ...",
+        correctAnswer: "Setiap anggota memiliki hak suara yang sama (satu anggota satu suara) tanpa memandang besar kecilnya modal yang disetor",
+        wrongOptions: [
+          "Anggota yang memiliki jumlah simpanan pokok dan simpanan wajib terbesar memiliki hak suara lebih banyak dalam pemungutan suara",
+          "Keputusan strategis mengenai pembagian SHU sepenuhnya ditentukan oleh ketua pengurus berdasarkan pertimbangan efisiensi usaha",
+          "Pengawas koperasi berhak membatalkan keputusan Rapat Anggota apabila dianggap tidak menguntungkan secara finansial"
+        ]
+      },
+      {
+        id: 12,
+        question: "Koperasi Sekolah didirikan di lingkungan satuan pendidikan dengan anggota para siswa. Tujuan utama pendirian jenis koperasi menurut lingkungannya ini adalah ...",
+        correctAnswer: "Menjadi wadah pendidikan, pelatihan, dan praktik berkoperasi bagi para siswa sejak dini",
+        wrongOptions: [
+          "Menyaingi kantin dan toko alat tulis di sekitar sekolah agar memperoleh keuntungan maksimal bagi kas OSIS",
+          "Menghimpun modal dari orang tua siswa untuk membiayai pembangunan sarana fisik sekolah",
+          "Menggantikan peran koperasi pegawai negeri dalam menyalurkan tunjangan kesejahteraan guru"
+        ]
+      },
+      {
+        id: 13,
+        question: "Asas gotong royong dalam koperasi Indonesia mengandung makna bahwa dalam berkoperasi harus terdapat ...",
+        correctAnswer: "Keinsafan, kesadaran, semangat kerja sama, serta tanggung jawab bersama tanpa memandang perbedaan antaranggota",
+        wrongOptions: [
+          "Kesadaran dalam hati nurani setiap anggota untuk menjalankan koperasi dari, oleh, dan untuk semua",
+          "Kebebasan penuh bagi setiap pengurus untuk menentukan arah kebijakan investasi koperasi tanpa campur tangan anggota",
+          "Kewajiban mutlak bagi seluruh warga masyarakat di wilayah kerja koperasi untuk menjadi anggota tetap"
+        ]
+      },
+      {
+        id: 14,
+        question: "Sebuah pabrik tekstil di Bandung memasok gulungan kain dalam jumlah besar secara rutin melalui portal pengadaan daring kepada beberapa perusahaan konveksi di Jakarta untuk diolah menjadi pakaian siap pakai. Model bisnis e-commerce yang berlangsung pada transaksi tersebut adalah ...",
+        correctAnswer: "Business to Business (B2B)",
+        wrongOptions: [
+          "Business to Consumer (B2C)",
+          "Consumer to Business (C2B)",
+          "Business to Government (B2G)"
+        ]
+      },
+      {
+        id: 15,
+        question: "Rina merupakan seorang desainer grafis lepas (freelancer) yang mengunggah portofolio serta menawarkan jasa pembuatan logo perusahaan melalui platform Upwork dan Sribulancer, hingga akhirnya sebuah perusahaan rintisan membeli jasanya. Aktivitas ekonomi digital tersebut termasuk dalam kategori model bisnis ...",
+        correctAnswer: "Consumer to Business (C2B)",
+        wrongOptions: [
+          "Consumer to Consumer (C2C)",
+          "Business to Consumer (B2C)",
+          "Government to Consumer (G2C)"
+        ]
+      },
+      {
+        id: 16,
+        question: "Pemerintah melalui Kementerian Pendidikan melakukan pengadaan perangkat laptop untuk sekolah-sekolah negeri melalui sistem E-katalog yang dikelola oleh Lembaga Kebijakan Pengadaan Barang/Jasa Pemerintah (LKPP) dengan membeli langsung dari perusahaan penyedia teknologi. Model transaksi e-commerce ini merupakan penerapan dari ...",
+        correctAnswer: "Business to Government (B2G)",
+        wrongOptions: [
+          "Government to Consumer (G2C)",
+          "Business to Business (B2B)",
+          "Consumer to Government (C2G)"
+        ]
+      },
+      {
+        id: 17,
+        question: "Masyarakat kini dapat membayar pajak tahunan secara daring melalui situs resmi Direktorat Jenderal Pajak (DJP Online) maupun mengurus perpanjangan paspor melalui aplikasi resmi imigrasi. Kemudahan layanan publik berbasis elektronik ini merupakan wujud dari model bisnis ...",
+        correctAnswer: "Government to Consumer (G2C)",
+        wrongOptions: [
+          "Business to Government (B2G)",
+          "Consumer to Business (C2B)",
+          "Business to Consumer (B2C)"
+        ]
+      },
+      {
+        id: 18,
+        question: "Perhatikan beberapa pernyataan berikut mengenai perkembangan e-commerce: 1) Memperluas jangkauan pemasaran produk hingga ke tingkat nasional dan global; 2) Memperoleh pilihan produk dan pemasok yang jauh lebih beragam; 3) Mengurangi biaya penyusunan, pemrosesan, penyimpanan, hingga distribusi barang; 4) Memungkinkan perbandingan harga sehingga dapat memilih produk yang lebih murah. Manfaat e-commerce yang dirasakan secara langsung oleh pelaku usaha ditunjukkan oleh nomor ...",
+        correctAnswer: "1) dan 3)",
+        wrongOptions: [
+          "1) dan 2)",
+          "2) dan 4)",
+          "3) dan 4)"
+        ]
+      },
+      {
+        id: 19,
+        question: "Meskipun menawarkan efisiensi tinggi, transaksi e-commerce memiliki kelemahan struktural dibandingkan perdagangan konvensional, salah satunya adalah ...",
+        correctAnswer: "Pembeli tidak dapat memeriksa kondisi fisik dan kualitas barang secara langsung sebelum transaksi disepakati",
+        wrongOptions: [
+          "Waktu tunggu antara proses pembayaran dan pengiriman barang menjadi jauh lebih lama daripada transaksi tatap muka",
+          "Pelaku usaha harus mengeluarkan biaya sewa ruang fisik yang lebih besar untuk menjangkau konsumen luar daerah",
+          "Konsumen tidak memiliki ruang untuk berinteraksi atau memberikan ulasan kepada sesama pengguna lainnya"
+        ]
+      },
+      {
+        id: 20,
+        question: "Berdasarkan karakteristik utama pelaku usaha e-commerce di Indonesia, mayoritas pelaku usaha masih memiliki ciri khas tertentu dalam operasionalnya, yaitu ...",
+        correctAnswer: "Memanfaatkan pesan instan dan media sosial sebagai media penjualan dengan metode pembayaran dominan Cash on Delivery (COD)",
+        wrongOptions: [
+          "Menggunakan situs web mandiri berbayar dengan sistem pembayaran kartu kredit internasional",
+          "Memiliki total nilai pendapatan tahunan di atas satu miliar rupiah dengan jaringan gudang logistik di setiap provinsi",
+          "Menjual produk industri berat dan bahan baku ekspor melalui lelang daring antarkorporasi"
+        ]
+      },
+      {
+        id: 21,
+        question: "Untuk menciptakan ekosistem perdagangan digital yang sehat dan melindungi pelaku usaha dalam negeri, pemerintah menerbitkan regulasi pendukung seperti PP No. 80 Tahun 2019 tentang Perdagangan Melalui Sistem Elektronik serta Permendag No. 31 Tahun 2023. Selain penetapan regulasi, langkah konkret pemerintah bersama pemangku kepentingan dalam mendukung ekonomi digital adalah ...",
+        correctAnswer: "Melakukan pembangunan infrastruktur digital, peningkatan keterampilan digital, serta mendorong penggunaan internet untuk kegiatan produktif",
+        wrongOptions: [
+          "Membatasi kepemilikan ponsel pintar bagi masyarakat di wilayah pedesaan agar tidak terjadi perilaku konsumtif",
+          "Mewajibkan seluruh transaksi perdagangan daring menggunakan uang tunai melalui kantor pos terdekat",
+          "Menghapuskan seluruh pajak pertambahan nilai bagi perusahaan lokapasar asing yang beroperasi di Indonesia"
+        ]
+      },
+      {
+        id: 22,
+        question: "Sistem pembayaran memegang peranan krusial dalam menjaga stabilitas perekonomian suatu negara. Salah satu peran utama sistem pembayaran dalam mendukung kebijakan bank sentral adalah ...",
+        correctAnswer: "Menjadi sarana transmisi kebijakan moneter agar keputusan bank sentral dapat memengaruhi aktivitas ekonomi secara efektif",
+        wrongOptions: [
+          "Menentukan besaran tarif pajak penghasilan badan usaha yang bergerak di sektor keuangan digital",
+          "Menggantikan fungsi lembaga perbankan dalam menghimpun dana tabungan masyarakat secara langsung",
+          "Mengatur kuota ekspor dan impor barang modal agar neraca perdagangan selalu mengalami surplus"
+        ]
+      },
+      {
+        id: 23,
+        question: "Dalam sistem pembayaran, terdapat lima komponen utama yang saling berinteraksi. Komponen yang berperan sebagai lembaga yang memberikan kepastian atas penyelesaian akhir (settlement) dari seluruh transaksi yang dilakukan oleh penggunanya disebut ...",
+        correctAnswer: "Infrastruktur",
+        wrongOptions: [
+          "Regulator",
+          "Penyelenggara",
+          "Instrumen"
+        ]
+      },
+      {
+        id: 24,
+        question: "Perkembangan teknologi finansial (fintech) di Indonesia menghadirkan beragam inovasi layanan keuangan, mulai dari sistem pembayaran hingga pinjaman daring. Dua otoritas utama yang memegang peranan penting dalam mengatur dan mengawasi penyelenggaraan teknologi finansial di Indonesia adalah ...",
+        correctAnswer: "Bank Indonesia (BI) dan Otoritas Jasa Keuangan (OJK)",
+        wrongOptions: [
+          "Kementerian Keuangan dan Badan Pemeriksa Keuangan (BPK)",
+          "Kementerian Perdagangan dan Lembaga Penjamin Simpanan (LPS)",
+          "Badan Pusat Statistik (BPS) dan Komisi Pengawas Persaingan Usaha (KPPU)"
+        ]
+      },
+      {
+        id: 25,
+        question: "Sebuah perusahaan ingin melakukan pemindahbukuan dana dalam nominal sangat besar lintas wilayah secara seketika (real time) dan bersifat individual (gross) agar kewajiban bisnisnya segera terpenuhi hari itu juga. Mekanisme transfer elektronik antarbank yang paling tepat digunakan adalah ...",
+        correctAnswer: "Real Time Gross Settlement Systems (RTGS)",
+        wrongOptions: [
+          "Sistem Kliring Nasional berbasis warkat",
+          "Layanan pos wesel dan giro PT Pos Indonesia",
+          "Pendebetan otomatis melalui kartu private-label"
+        ]
+      },
+      {
+        id: 26,
+        question: "Perhatikan perbedaan karakteristik antara uang elektronik berbasis kartu (chip-based) seperti e-Toll/e-Money dengan dompet digital berbasis peladen (server-based) seperti OVO, GoPay, atau DANA. Pernyataan berikut yang paling akurat membedakan keduanya adalah ...",
+        correctAnswer: "Uang elektronik berbasis kartu tidak memerlukan koneksi internet saat transaksi dan umumnya tidak dilengkapi fitur keamanan PIN, sedangkan dompet digital terhubung ke server serta dilengkapi aktivasi nomor ponsel dan PIN",
+        wrongOptions: [
+          "Uang elektronik berbasis kartu memiliki batas saldo maksimal hingga Rp10.000.000,00, sedangkan dompet digital berbasis peladen hanya maksimal Rp1.000.000,00",
+          "Uang elektronik berbasis kartu hanya dapat digunakan untuk belanja di lokapasar daring, sedangkan dompet digital hanya berlaku untuk pembayaran gerbang tol dan transportasi publik",
+          "Uang elektronik berbasis kartu membutuhkan verifikasi identitas biometrik setiap kali pemindaian, sedangkan dompet digital dapat dipindahtangankan tanpa autentikasi"
+        ]
+      },
+      {
+        id: 27,
+        question: "Menurut Otoritas Jasa Keuangan (OJK) melalui POJK No. 76/POJK.07/2016, literasi keuangan tidak hanya mencakup aspek pengetahuan semata, melainkan gabungan dari tiga elemen utama yang memengaruhi sikap dan perilaku seseorang dalam mencapai kesejahteraan, yaitu ...",
+        correctAnswer: "Pengetahuan, keterampilan, dan keyakinan",
+        wrongOptions: [
+          "Pendapatan, tabungan, dan investasi",
+          "Modal, jaringan usaha, dan keberanian mengambil risiko",
+          "Perencanaan, pengawasan, dan pelaporan pajak"
+        ]
+      },
+      {
+        id: 28,
+        question: "Sandra J. Huston mendefinisikan literasi keuangan sebagai struktur modal bagi manusia berupa pengetahuan dan kemampuan yang dapat dimanfaatkan dalam kegiatan keuangan. Dampak langsung dari pemanfaatan struktur modal tersebut menurut definisi Huston adalah ...",
+        correctAnswer: "Memengaruhi perilaku keuangan seseorang sehingga berdampak pada peningkatan kesejahteraan keuangannya",
+        wrongOptions: [
+          "Meningkatkan kemampuan individu dalam menghindari seluruh kewajiban perpajakan secara legal",
+          "Menjamin terhindarnya pelaku usaha dari segala bentuk risiko fluktuasi nilai tukar mata uang",
+          "Mempercepat proses pencairan kredit tanpa agunan pada lembaga pembiayaan formal"
+        ]
+      },
+      {
+        id: 29,
+        question: "Pak Andi merupakan seorang pemilik UMKM yang telah mengetahui informasi dasar mengenai produk asuransi kerugian usaha serta manfaat dan risikonya. Namun, ia masih belum memiliki keterampilan teknis dan belum yakin bagaimana cara mendaftar, mengelola polis, maupun mengajukan klaim secara mandiri. Berdasarkan klasifikasi OJK, tingkat literasi keuangan Pak Andi berada pada level ...",
+        correctAnswer: "Less Literate",
+        wrongOptions: [
+          "Well Literate",
+          "Sufficient Literate",
+          "Not Literate"
+        ]
+      },
+      {
+        id: 30,
+        question: "Perbedaan mendasar antara individu yang berada pada tingkatan Well Literate dengan Sufficient Literate menurut pembagian OJK terletak pada ...",
+        correctAnswer: "Individu Well Literate telah memiliki keterampilan praktis dalam menggunakan produk dan jasa keuangan, sedangkan Sufficient Literate belum memiliki keterampilan menggunakannya",
+        wrongOptions: [
+          "Individu Well Literate hanya mengetahui nama lembaga keuangan, sedangkan Sufficient Literate sudah memahami jenis produknya",
+          "Individu Well Literate tinggal di wilayah perkotaan dengan akses internet tinggi, sedangkan Sufficient Literate tinggal di daerah terpencil tanpa penyuluhan",
+          "Individu Well Literate bebas dari risiko kerugian investasi, sedangkan Sufficient Literate masih sering mengalami penipuan berkedok investasi"
+        ]
+      },
+      {
+        id: 31,
+        question: "Seseorang yang hanya mengetahui keberadaan fisik suatu lembaga jasa keuangan (seperti gedung bank atau kantor pegadaian) namun sama sekali tidak memiliki pengetahuan mengenai produk, layanan, manfaat, maupun risiko keuangan yang ada di dalamnya dikategorikan oleh OJK pada tingkat ...",
+        correctAnswer: "Not Literate",
+        wrongOptions: [
+          "Less Literate",
+          "Sufficient Literate",
+          "Well Literate"
+        ]
+      },
+      {
+        id: 32,
+        question: "Di tengah maraknya penawaran investasi ilegal dan pinjaman daring tidak berizin yang menjanjikan imbal hasil tidak masuk akal, penguasaan literasi finansial menjadi sangat penting bagi masyarakat karena mampu ...",
+        correctAnswer: "Membantu individu bersikap kritis serta mampu mengidentifikasi dan memilih layanan jasa keuangan yang aman dan bebas dari unsur penipuan",
+        wrongOptions: [
+          "Memberikan jaminan penggantian dana oleh negara apabila masyarakat mengalami kerugian akibat investasi bodong",
+          "Meningkatkan batas maksimal pinjaman konsumtif yang dapat diajukan oleh nasabah pada bank umum",
+          "Menghilangkan kebutuhan masyarakat untuk menyisihkan dana darurat karena seluruh risiko telah ditanggung lembaga keuangan"
+        ]
+      },
+      {
+        id: 33,
+        question: "Tim Gerakan Literasi Nasional merumuskan enam pengetahuan dan kecakapan dasar yang perlu dikuasai seseorang agar mampu mengelola keuangan dengan baik. Kecakapan yang berfokus pada kemampuan menyisihkan sebagian pendapatan secara konsisten ke dalam simpanan tradisional maupun instrumen investasi guna mempersiapkan masa depan disebut ...",
+        correctAnswer: "Melakukan penyimpanan (saving)",
+        wrongOptions: [
+          "Pengelolaan pengeluaran (spending)",
+          "Pemahaman mengenai jenis penghasilan (earning)",
+          "Mengalokasikan uang untuk berbagi (sharing)"
+        ]
+      },
+      {
+        id: 34,
+        question: "Dalam cakupan kemampuan literasi finansial terkait pemahaman mengenai jenis penghasilan (earning), seorang pekerja perlu membedakan antara penghasilan kotor dan penghasilan bersih. Jika gaji pokok dan tunjangan seorang karyawan berjumlah Rp8.500.000,00 per bulan, lalu dipotong pajak penghasilan serta iuran BPJS sebesar Rp650.000,00, maka nominal Rp7.850.000,00 yang diterima karyawan tersebut dinamakan ...",
+        correctAnswer: "Penghasilan bersih (net income)",
+        wrongOptions: [
+          "Penghasilan kotor (gross income)",
+          "Dana cadangan (reserve fund)",
+          "Pendapatan tidak tetap"
+        ]
+      },
+      {
+        id: 35,
+        question: "Sebagai seorang pelajar yang menerima uang saku bulanan dari orang tua, penerapan kecakapan pengelolaan pengeluaran (spending) yang paling bijak dan sesuai prinsip literasi finansial adalah ...",
+        correctAnswer: "Membuat catatan anggaran dan menyusun skala prioritas berdasarkan tingkat kebutuhan primer, sekunder, dan tersier",
+        wrongOptions: [
+          "Membelanjakan seluruh uang saku di awal bulan untuk memenuhi kebutuhan tersier agar tidak terpengaruh kenaikan harga",
+          "Menyimpan seluruh uang saku tanpa membelanjakannya sama sekali meskipun kebutuhan perlengkapan sekolah belum terpenuhi",
+          "Menggunakan fasilitas pembayaran tunda (paylater) untuk membeli barang-barang hiburan di luar kemampuan uang saku"
+        ]
+      },
+      {
+        id: 36,
+        question: "Kecakapan mengalokasikan uang untuk berbagi (sharing) dalam literasi finansial mencakup kewajiban hukum maupun kewajiban sosial/keagamaan. Contoh alokasi dana berbagi yang bersifat wajib menurut hukum negara adalah ...",
+        correctAnswer: "Membayar pajak sesuai ketentuan peraturan perundang-undangan",
+        wrongOptions: [
+          "Memberikan sedekah sukarela kepada panti asuhan",
+          "Menyisihkan dana untuk membeli hadiah bagi kerabat",
+          "Menanamkan modal pada reksa dana pasar uang"
+        ]
+      },
+      {
+        id: 37,
+        question: "Pengenalan konsep mengenai praktik tidak baik dan kejahatan finansial merupakan salah satu dari enam kecakapan literasi finansial menurut Tim Gerakan Literasi Nasional. Bentuk kejahatan finansial yang berupaya menyembunyikan atau menyamarkan asal-usul harta kekayaan hasil tindak pidana agar seolah-olah tampak sah disebut ...",
+        correctAnswer: "Pencucian uang (money laundering)",
+        wrongOptions: [
+          "Inklusi keuangan",
+          "Diversifikasi portofolio",
+          "Kliring antarbank"
+        ]
+      },
+      {
+        id: 38,
+        question: "Komponen keterampilan (skill) dalam literasi finansial berbeda dengan komponen pengetahuan (knowledge). Wujud nyata dari kepemilikan keterampilan finansial dalam kehidupan sehari-hari ditunjukkan oleh kemampuan seseorang untuk ...",
+        correctAnswer: "Menyusun anggaran bulanan, mengendalikan pengeluaran, menabung secara rutin, serta mengelola utang secara produktif",
+        wrongOptions: [
+          "Menghafal definisi inflasi, suku bunga acuan, dan jenis-jenis lembaga keuangan nonbank",
+          "Memiliki rasa percaya diri yang tinggi saat berdiskusi mengenai perkembangan pasar modal global",
+          "Mengetahui sejarah berdirinya Otoritas Jasa Keuangan dan Bank Indonesia"
+        ]
+      }
+    ];
+
+    /**
+     * =========================================================================
+     * STATE APLIKASI KUIS
+     * =========================================================================
+     */
+    const state = {
+      playerName: "",
+      durationPerQuestion: 30, // dalam detik: 15, 30, 45, atau 60
+      questions: [],          // daftar 38 soal teracak beserta opsi teracak
+      currentIndex: 0,
+      timeLeft: 30,
+      timerId: null,
+      isAnswered: false,
+      isTimedOut: false,
+      records: []             // menyimpan riwayat jawaban user per soal untuk review
+    };
+
+    /**
+     * =========================================================================
+     * REFERENSI ELEMEN DOM
+     * =========================================================================
+     */
+    const startScreen = document.getElementById("start-screen");
+    const quizScreen = document.getElementById("quiz-screen");
+    const resultScreen = document.getElementById("result-screen");
+
+    const startForm = document.getElementById("start-form");
+    const playerNameInput = document.getElementById("player-name");
+    const nameError = document.getElementById("name-error");
+    const durationButtons = document.querySelectorAll(".duration-btn");
+    const btnQuitSetup = document.getElementById("btn-quit-setup");
+
+    const activePlayerNameEl = document.getElementById("active-player-name");
+    const questionCounterEl = document.getElementById("question-counter");
+    const scoreLiveInfoEl = document.getElementById("live-correct-count");
+    const progressBarEl = document.getElementById("progress-bar");
+    const timerBoxEl = document.getElementById("timer-box");
+    const timerDisplayEl = document.getElementById("timer-display");
+    const feedbackBannerEl = document.getElementById("feedback-banner");
+    const questionTextEl = document.getElementById("question-text");
+    const optionsContainerEl = document.getElementById("options-container");
+    const btnNextQuestion = document.getElementById("btn-next-question");
+    const btnRestartFromQuiz = document.getElementById("btn-restart-from-quiz");
+
+    const resultPlayerNameEl = document.getElementById("result-player-name");
+    const resultDurationLabelEl = document.getElementById("result-duration-label");
+    const finalScoreValueEl = document.getElementById("final-score-value");
+    const finalCorrectValueEl = document.getElementById("final-correct-value");
+    const finalPercentageSubEl = document.getElementById("final-percentage-sub");
+    const finalWrongValueEl = document.getElementById("final-wrong-value");
+    const scorePredicateEl = document.getElementById("score-predicate");
+    const reviewListEl = document.getElementById("review-list");
+    const btnPlayAgain = document.getElementById("btn-play-again");
+    const btnChangeSettings = document.getElementById("btn-change-settings");
+
+    /**
+     * =========================================================================
+     * FUNGSI UTILITAS
+     * =========================================================================
+     */
+
+    // Algoritma Fisher-Yates shuffle untuk mengacak array secara merata
+    function shuffleArray(items) {
+      const copy = [...items];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    // Format detik menjadi MM:SS
+    function formatSeconds(sec) {
+      const safeSec = Math.max(0, Math.floor(sec));
+      const minutes = Math.floor(safeSec / 60);
+      const seconds = safeSec % 60;
+      return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+    }
+
+    // Label durasi ramah dibaca
+    function getDurationLabel(seconds) {
+      if (seconds === 60) return "1 Menit (60 detik)";
+      return `${seconds} Detik`;
+    }
+
+    // Format skor dengan rumus (jumlah benar / total soal) * 100
+    function calculateScore(correctCount, totalCount) {
+      if (totalCount === 0) return 0;
+      const raw = (correctCount / totalCount) * 100;
+      return Math.round(raw * 100) / 100;
+    }
+
+    // Tampilkan salah satu layar utama dan sembunyikan layar lainnya
+    function showScreen(screenName) {
+      startScreen.classList.add("hidden");
+      quizScreen.classList.add("hidden");
+      resultScreen.classList.add("hidden");
+
+      if (screenName === "start") {
+        startScreen.classList.remove("hidden");
+      } else if (screenName === "quiz") {
+        quizScreen.classList.remove("hidden");
+      } else if (screenName === "result") {
+        resultScreen.classList.remove("hidden");
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // Hentikan interval timer aktif jika ada
+    function stopTimer() {
+      if (state.timerId !== null) {
+        clearInterval(state.timerId);
+        state.timerId = null;
+      }
+    }
+
+    /**
+     * =========================================================================
+     * LOGIKA PERSIAPAN & PENGACAKAN KUIS
+     * =========================================================================
+     */
+
+    // Menyiapkan sesi kuis baru: mengacak urutan 38 soal & mengacak 4 opsi setiap soal
+    function buildShuffledQuestions() {
+      const shuffledBank = shuffleArray(QUESTION_BANK);
+      return shuffledBank.map((item) => {
+        const rawOptions = [
+          { text: item.correctAnswer, isCorrect: true },
+          ...item.wrongOptions.map((optText) => ({ text: optText, isCorrect: false }))
+        ];
+        return {
+          bankId: item.id,
+          question: item.question,
+          correctAnswer: item.correctAnswer,
+          options: shuffleArray(rawOptions)
+        };
+      });
+    }
+
+    // Memulai sesi kuis baru
+    function startNewQuizSession() {
+      stopTimer();
+      state.questions = buildShuffledQuestions();
+      state.currentIndex = 0;
+      state.records = [];
+
+      activePlayerNameEl.textContent = state.playerName;
+      scoreLiveInfoEl.textContent = "0";
+
+      showScreen("quiz");
+      renderQuestion(0);
+    }
+
+    /**
+     * =========================================================================
+     * LOGIKA TAMPILAN SOAL, TIMER & JAWABAN
+     * =========================================================================
+     */
+
+    function updateTimerVisual() {
+      timerDisplayEl.textContent = formatSeconds(state.timeLeft);
+
+      // Ubah warna timer saat waktu kritis (<= 5 detik)
+      timerBoxEl.classList.remove(
+        "bg-blue-50", "border-blue-300", "text-blue-950",
+        "bg-red-100", "border-red-500", "text-red-950"
+      );
+
+      if (state.timeLeft <= 5 && !state.isAnswered && !state.isTimedOut) {
+        timerBoxEl.classList.add("bg-red-100", "border-red-500", "text-red-950");
+        timerDisplayEl.classList.remove("text-blue-900");
+        timerDisplayEl.classList.add("text-red-700");
+      } else {
+        timerBoxEl.classList.add("bg-blue-50", "border-blue-300", "text-blue-950");
+        timerDisplayEl.classList.remove("text-red-700");
+        timerDisplayEl.classList.add("text-blue-900");
+      }
+    }
+
+    function startQuestionTimer() {
+      stopTimer();
+      state.timeLeft = state.durationPerQuestion;
+      updateTimerVisual();
+
+      state.timerId = setInterval(() => {
+        state.timeLeft -= 1;
+        updateTimerVisual();
+
+        if (state.timeLeft <= 0) {
+          stopTimer();
+          handleTimeExpired();
+        }
+      }, 1000);
+    }
+
+    function renderQuestion(index) {
+      const q = state.questions[index];
+      const total = state.questions.length;
+
+      state.currentIndex = index;
+      state.isAnswered = false;
+      state.isTimedOut = false;
+
+      questionCounterEl.textContent = `Soal ${index + 1} dari ${total}`;
+      const progressPct = ((index + 1) / total) * 100;
+      progressBarEl.style.width = `${progressPct}%`;
+
+      questionTextEl.textContent = q.question;
+
+      // Reset banner umpan balik dan tombol lanjut
+      feedbackBannerEl.className = "hidden rounded-xl p-4 border-2 text-sm sm:text-base font-semibold";
+      feedbackBannerEl.textContent = "";
+      btnNextQuestion.classList.add("hidden");
+      btnNextQuestion.textContent = index === total - 1 ? "Lihat Hasil & Review" : "Soal Berikutnya";
+
+      // Render 4 tombol pilihan jawaban
+      optionsContainerEl.innerHTML = "";
+      const letters = ["A", "B", "C", "D"];
+
+      q.options.forEach((opt, optIdx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "option-card w-full text-left rounded-xl p-4 flex items-start gap-3.5 cursor-pointer";
+        btn.dataset.optIndex = String(optIdx);
+
+        const badge = document.createElement("span");
+        badge.className = "option-badge shrink-0 w-8 h-8 rounded-lg bg-blue-100 text-blue-900 border border-blue-300 font-extrabold text-sm flex items-center justify-center mt-0.5";
+        badge.textContent = letters[optIdx] || String(optIdx + 1);
+
+        const textSpan = document.createElement("span");
+        textSpan.className = "text-sm sm:text-base font-medium leading-relaxed flex-grow";
+        textSpan.textContent = opt.text;
+
+        btn.appendChild(badge);
+        btn.appendChild(textSpan);
+
+        btn.addEventListener("click", () => handleSelectOption(optIdx));
+        optionsContainerEl.appendChild(btn);
+      });
+
+      startQuestionTimer();
+    }
+
+    // Menangani saat user memilih salah satu opsi jawaban
+    function handleSelectOption(selectedIdx) {
+      if (state.isAnswered || state.isTimedOut) return;
+      state.isAnswered = true;
+      stopTimer();
+
+      const q = state.questions[state.currentIndex];
+      const chosenOption = q.options[selectedIdx];
+      const optionButtons = optionsContainerEl.querySelectorAll("button.option-card");
+
+      // Kunci semua opsi agar tidak bisa diklik ulang
+      optionButtons.forEach((btn, idx) => {
+        btn.disabled = true;
+        btn.classList.remove("hover:translate-y-[-1px]");
+        const optData = q.options[idx];
+
+        if (optData.isCorrect) {
+          btn.classList.add("option-correct");
+        } else if (idx === selectedIdx && !optData.isCorrect) {
+          btn.classList.add("option-wrong");
+        } else {
+          btn.classList.add("option-dimmed");
+        }
+      });
+
+      const isCorrect = Boolean(chosenOption && chosenOption.isCorrect);
+
+      // Tampilkan pesan umpan balik jelas
+      feedbackBannerEl.classList.remove("hidden");
+      if (isCorrect) {
+        feedbackBannerEl.classList.add("bg-emerald-50", "border-emerald-500", "text-emerald-950");
+        feedbackBannerEl.textContent = "Jawaban Benar! Pilihan Anda sesuai dengan kunci jawaban.";
+      } else {
+        feedbackBannerEl.classList.add("bg-red-50", "border-red-500", "text-red-950");
+        feedbackBannerEl.textContent = "Jawaban Kurang Tepat. Pilihan Anda ditandai merah dan jawaban benar ditandai hijau.";
+      }
+
+      // Catat hasil soal ke riwayat review
+      state.records.push({
+        questionNumber: state.currentIndex + 1,
+        question: q.question,
+        userAnswer: chosenOption ? chosenOption.text : "-",
+        correctAnswer: q.correctAnswer,
+        isCorrect: isCorrect,
+        status: isCorrect ? "Benar" : "Salah"
+      });
+
+      updateLiveCorrectCount();
+      btnNextQuestion.classList.remove("hidden");
+    }
+
+    // Menangani saat waktu hitung mundur habis pada soal aktif
+    function handleTimeExpired() {
+      if (state.isAnswered || state.isTimedOut) return;
+      state.isTimedOut = true;
+
+      const q = state.questions[state.currentIndex];
+      const optionButtons = optionsContainerEl.querySelectorAll("button.option-card");
+
+      optionButtons.forEach((btn, idx) => {
+        btn.disabled = true;
+        const optData = q.options[idx];
+        if (optData.isCorrect) {
+          btn.classList.add("option-correct");
+        } else {
+          btn.classList.add("option-dimmed");
+        }
+      });
+
+      feedbackBannerEl.classList.remove("hidden");
+      feedbackBannerEl.classList.add("bg-amber-50", "border-amber-500", "text-amber-950");
+      feedbackBannerEl.textContent = "Waktu habis! Jawaban yang benar ditandai dengan warna hijau di bawah ini.";
+
+      state.records.push({
+        questionNumber: state.currentIndex + 1,
+        question: q.question,
+        userAnswer: "Waktu habis (Tidak menjawab)",
+        correctAnswer: q.correctAnswer,
+        isCorrect: false,
+        status: "Waktu Habis"
+      });
+
+      updateLiveCorrectCount();
+      btnNextQuestion.classList.remove("hidden");
+    }
+
+    function updateLiveCorrectCount() {
+      const correctTotal = state.records.filter((r) => r.isCorrect).length;
+      scoreLiveInfoEl.textContent = String(correctTotal);
+    }
+
+    function handleNextButtonClick() {
+      if (!state.isAnswered && !state.isTimedOut) return;
+
+      if (state.currentIndex + 1 < state.questions.length) {
+        renderQuestion(state.currentIndex + 1);
+      } else {
+        showFinalResultAndReview();
+      }
+    }
+
+    /**
+     * =========================================================================
+     * HALAMAN AKHIR: SKOR & REVIEW LENGKAP
+     * =========================================================================
+     */
+    function showFinalResultAndReview() {
+      stopTimer();
+
+      const totalSoal = state.questions.length; // 38
+      const jumlahBenar = state.records.filter((r) => r.isCorrect).length;
+      const jumlahTidakBenar = totalSoal - jumlahBenar;
+      const skorAkhir = calculateScore(jumlahBenar, totalSoal);
+      const akurasiPersen = Math.round((jumlahBenar / totalSoal) * 1000) / 10;
+
+      resultPlayerNameEl.textContent = state.playerName;
+      resultDurationLabelEl.textContent = getDurationLabel(state.durationPerQuestion);
+      finalScoreValueEl.textContent = String(skorAkhir);
+      finalCorrectValueEl.textContent = `${jumlahBenar} / ${totalSoal}`;
+      finalPercentageSubEl.textContent = `Akurasi ${akurasiPersen}%`;
+      finalWrongValueEl.textContent = String(jumlahTidakBenar);
+
+      if (skorAkhir >= 85) {
+        scorePredicateEl.textContent = `Sangat Memuaskan! ${state.playerName} menguasai materi Perkembangan Ekonomi Digital dengan sangat baik.`;
+      } else if (skorAkhir >= 70) {
+        scorePredicateEl.textContent = `Bagus! ${state.playerName} sudah memahami sebagian besar konsep. Silakan tinjau bagian review di bawah untuk memantapkan bagian yang belum tepat.`;
+      } else {
+        scorePredicateEl.textContent = `Tetap semangat, ${state.playerName}! Gunakan daftar review di bawah ini untuk mempelajari kembali kunci jawaban dan coba mainkan kuis baru.`;
+      }
+
+      // Render daftar review seluruh soal
+      reviewListEl.innerHTML = "";
+
+      state.records.forEach((rec) => {
+        const card = document.createElement("article");
+        const isBenar = rec.isCorrect;
+
+        card.className = isBenar
+          ? "rounded-xl border-2 border-emerald-300 bg-emerald-50/50 p-4 sm:p-5 space-y-3"
+          : "rounded-xl border-2 border-rose-300 bg-rose-50/50 p-4 sm:p-5 space-y-3";
+
+        const topRow = document.createElement("div");
+        topRow.className = "flex flex-wrap items-center justify-between gap-2";
+
+        const qNumLabel = document.createElement("span");
+        qNumLabel.className = "text-xs sm:text-sm font-extrabold text-slate-900 bg-white px-3 py-1 rounded-lg border border-slate-300";
+        qNumLabel.textContent = `Soal #${rec.questionNumber}`;
+
+        const badgeStatus = document.createElement("span");
+        if (isBenar) {
+          badgeStatus.className = "text-xs font-bold px-3 py-1 rounded-full bg-emerald-600 text-white";
+          badgeStatus.textContent = "Benar";
+        } else if (rec.status === "Waktu Habis") {
+          badgeStatus.className = "text-xs font-bold px-3 py-1 rounded-full bg-amber-600 text-white";
+          badgeStatus.textContent = "Waktu Habis";
+        } else {
+          badgeStatus.className = "text-xs font-bold px-3 py-1 rounded-full bg-red-600 text-white";
+          badgeStatus.textContent = "Salah";
+        }
+
+        topRow.appendChild(qNumLabel);
+        topRow.appendChild(badgeStatus);
+
+        const qBody = document.createElement("p");
+        qBody.className = "text-sm sm:text-base font-bold text-slate-900 leading-relaxed";
+        qBody.textContent = rec.question;
+
+        const answersGrid = document.createElement("div");
+        answersGrid.className = "grid grid-cols-1 md:grid-cols-2 gap-3 pt-1";
+
+        // Kotak jawaban yang dipilih user
+        const userBox = document.createElement("div");
+        userBox.className = isBenar
+          ? "rounded-xl bg-white border border-emerald-400 p-3.5"
+          : "rounded-xl bg-white border border-red-400 p-3.5";
+
+        const userLabel = document.createElement("div");
+        userLabel.className = isBenar
+          ? "text-xs font-bold uppercase tracking-wide text-emerald-800 mb-1"
+          : "text-xs font-bold uppercase tracking-wide text-red-800 mb-1";
+        userLabel.textContent = "Jawaban Dipilih Anda";
+
+        const userVal = document.createElement("div");
+        userVal.className = "text-sm font-semibold text-slate-900 leading-snug";
+        userVal.textContent = rec.userAnswer;
+
+        userBox.appendChild(userLabel);
+        userBox.appendChild(userVal);
+
+        // Kotak jawaban benar
+        const correctBox = document.createElement("div");
+        correctBox.className = "rounded-xl bg-white border border-emerald-500 p-3.5";
+
+        const correctLabel = document.createElement("div");
+        correctLabel.className = "text-xs font-bold uppercase tracking-wide text-emerald-800 mb-1";
+        correctLabel.textContent = "Jawaban Benar";
+
+        const correctVal = document.createElement("div");
+        correctVal.className = "text-sm font-semibold text-slate-900 leading-snug";
+        correctVal.textContent = rec.correctAnswer;
+
+        correctBox.appendChild(correctLabel);
+        correctBox.appendChild(correctVal);
+
+        answersGrid.appendChild(userBox);
+        answersGrid.appendChild(correctBox);
+
+        card.appendChild(topRow);
+        card.appendChild(qBody);
+        card.appendChild(answersGrid);
+
+        reviewListEl.appendChild(card);
+      });
+
+      showScreen("result");
+    }
+
+    /**
+     * =========================================================================
+     * EVENT LISTENERS
+     * =========================================================================
+     */
+
+    // Pemilihan durasi waktu per soal
+    durationButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        durationButtons.forEach((b) => b.classList.remove("active-duration"));
+        btn.classList.add("active-duration");
+        state.durationPerQuestion = Number(btn.dataset.duration) || 30;
+      });
+    });
+
+    // Validasi nama & mulai kuis dari layar persiapan
+    startForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const trimmedName = playerNameInput.value.trim();
+
+      if (!trimmedName) {
+        nameError.classList.remove("hidden");
+        playerNameInput.focus();
+        return;
+      }
+
+      nameError.classList.add("hidden");
+      state.playerName = trimmedName;
+      startNewQuizSession();
+    });
+
+    playerNameInput.addEventListener("input", () => {
+      if (playerNameInput.value.trim().length > 0) {
+        nameError.classList.add("hidden");
+      }
+    });
+
+    // Tombol lanjut ke soal berikutnya atau melihat hasil
+    btnNextQuestion.addEventListener("click", handleNextButtonClick);
+
+    // Tombol ulang dari awal saat di tengah kuis (mengacak ulang & mulai dari soal 1)
+    btnRestartFromQuiz.addEventListener("click", () => {
+      startNewQuizSession();
+    });
+
+    // Tombol mulai kuis baru dari halaman hasil (acak ulang soal & opsi)
+    btnPlayAgain.addEventListener("click", () => {
+      startNewQuizSession();
+    });
+
+    // Tombol kembali ke layar persiapan untuk mengganti nama atau durasi
+    btnChangeSettings.addEventListener("click", () => {
+      stopTimer();
+      playerNameInput.value = state.playerName;
+      showScreen("start");
+    });
+
+    btnQuitSetup.addEventListener("click", () => {
+      showScreen("quiz");
+    });
+  </script>
+</body>
+</html>
